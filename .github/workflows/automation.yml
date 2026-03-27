@@ -1,0 +1,60 @@
+name: Chinese Viral Videos Factory
+
+on:
+  schedule:
+    # 3× daily — optimised for US audience peak hours
+    - cron: "0 13 * * *"   # 09:00 ET / 06:00 PT
+    - cron: "0 17 * * *"   # 13:00 ET / 10:00 PT
+    - cron: "0 23 * * *"   # 19:00 ET / 16:00 PT
+  workflow_dispatch:       # allow manual trigger
+
+permissions:
+  contents: read
+
+jobs:
+  run-pipeline:
+    name: Chinese Viral Videos Factory Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      YOUTUBE_CLIENT_ID:     ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      PEXELS_API_KEY:        ${{ secrets.PEXELS_API_KEY }}
+      NEWSAPI_KEY:           ${{ secrets.NEWSAPI_KEY }}
+      OPENROUTER_API_KEY:    ${{ secrets.OPENROUTER_API_KEY }}
+      PIXABAY_API_KEY:       ${{ secrets.PIXABAY_API_KEY }}
+      UNSPLASH_ACCESS_KEY:   ${{ secrets.UNSPLASH_ACCESS_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg imagemagick fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Chinese Viral Videos Factory pipeline
+        run: python -m src.pipeline
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chinese-viral-videos-artifacts-${{ github.run_number }}
+          path: |
+            artifacts/
+            output/
+          retention-days: 7
+          if-no-files-found: ignore
