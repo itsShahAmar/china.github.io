@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
 
 
 # ---------------------------------------------------------------------------
@@ -51,9 +50,9 @@ MUSIC_VOLUME: float = 0.12              # background music relative volume
 MUSIC_FADE_IN: float = 1.0             # seconds
 MUSIC_FADE_OUT: float = 2.0            # seconds
 MUSIC_CACHE_DIR: str = "cache/music"
-MUSIC_SOURCE_PRIORITY: list[str] = field(default_factory=lambda: [
+MUSIC_SOURCE_PRIORITY: list[str] = [
     "pixabay", "freesound", "incompetech", "ccmixter", "local_cache", "silence"
-])
+]
 
 # ---------------------------------------------------------------------------
 # Content settings
